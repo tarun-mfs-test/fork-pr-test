@@ -1,0 +1,34 @@
+xname: Expired correlation repro
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  job-a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: step-security/harden-runner@int
+        with:
+          egress-policy: audit
+      - name: Call some endpoints
+        run: |
+          curl -sS -o /dev/null https://www.google.com
+          curl -sS -o /dev/null https://api.github.com
+          curl -sS -o /dev/null https://registry.npmjs.org
+
+  job-b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: step-security/harden-runner@int
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@v4
+      - name: Call some endpoints
+        run: |
+          curl -sS -o /dev/null https://pypi.org
+          curl -sS -o /dev/null https://proxy.golang.org
